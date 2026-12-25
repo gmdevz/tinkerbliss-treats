@@ -1,8 +1,8 @@
-import chocolateChipCookie from '../assets/images/Golden Chocolate Chip Cookie on Plate-4.png'
-import smoresCookie from '../assets/images/Glossy chocolate-drizzled s’mores cookie.png'
-import redVelvetCookie from '../assets/images/Red Velvet White Chocolate Chip Cookie-5.png'
-import oreoCookie from '../assets/images/Golden Cookies-and-Cream Cookie-1.png'
-import oatmealCookie from '../assets/images/Golden Oatmeal Cookie on a Ceramic Plate-2.png'
+import chocolateChipCookie from '../assets/images/chocolate-chip.webp'
+import smoresCookie from '../assets/images/smores.webp'
+import redVelvetCookie from '../assets/images/red-velvet.webp'
+import oreoCookie from '../assets/images/cookies-and-cream.webp'
+import oatmealCookie from '../assets/images/oatmeal.webp'
 
 
 export interface Product {

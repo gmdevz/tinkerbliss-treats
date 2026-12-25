@@ -1,4 +1,4 @@
-import fairybaker from '../assets/mascot/fairy-baker.png';
+import fairybaker from '../assets/mascot/fairy-baker.webp';
 function Hero() {
   return (
     <section className="grid gap-6 py-8 lg:grid-cols-2 lg:items-center">
