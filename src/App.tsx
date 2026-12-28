@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import FeaturedProducts from './components/FeaturedProducts';
+import CheckoutForm from './components/CheckoutForm';
 import { products } from './data/products';
 
 const pesos = new Intl.NumberFormat('en-PH', {
@@ -21,6 +22,7 @@ function App() {
   const [discountInput, setDiscountInput] = useState('');
   const [appliedCode, setAppliedCode] = useState<string | null>(null);
   const [promoError, setPromoError] = useState('');
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const bagItems = products
     .map((product) => ({ ...product, quantity: quantities[product.id] ?? 0 }))
@@ -75,6 +77,7 @@ function App() {
   }
 
   function addToBag(productId: string) {
+    setIsCheckingOut(false);
     increaseQuantity(productId);
     openBag();
   }
@@ -103,101 +106,120 @@ function App() {
                 {cookieCount} {cookieCount === 1 ? 'cookie' : 'cookies'} •{' '}
                 {bagItems.length} {bagItems.length === 1 ? 'flavor' : 'flavors'}
               </p>
+              {!isCheckingOut && (
+                <ul className="mt-4 space-y-3">
+                  {bagItems.map((item) => (
+                    <li key={item.id} className="rounded-xl bg-white p-3">
+                      <p className="font-semibold">{item.name}</p>
 
-              <ul className="mt-4 space-y-3">
-                {bagItems.map((item) => (
-                  <li key={item.id} className="rounded-xl bg-white p-3">
-                    <p className="font-semibold">{item.name}</p>
+                      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
+                        <div className="flex items-center">
+                          <button
+                            type="button"
+                            aria-label={`Remove one ${item.name}`}
+                            disabled={item.quantity === 1}
+                            onClick={() => decreaseQuantity(item.id)}
+                            className="size-11 rounded-full disabled:opacity-40"
+                          >
+                            −
+                          </button>
+                          <span className="min-w-5 text-center">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label={`Add one ${item.name}`}
+                            onClick={() => increaseQuantity(item.id)}
+                            className="size-11 rounded-full"
+                          >
+                            +
+                          </button>
+                        </div>
 
-                    <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
-                      <div className="flex items-center">
+                        <span>{pesos.format(item.price * item.quantity)}</span>
+
                         <button
                           type="button"
-                          aria-label={`Remove one ${item.name}`}
-                          disabled={item.quantity === 1}
-                          onClick={() => decreaseQuantity(item.id)}
-                          className="size-11 rounded-full disabled:opacity-40"
+                          aria-label={`Remove ${item.name} from bag`}
+                          onClick={() => removeFromBag(item.id)}
+                          className="min-h-11 text-sm underline"
                         >
-                          −
-                        </button>
-                        <span className="min-w-5 text-center">
-                          {item.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={`Add one ${item.name}`}
-                          onClick={() => increaseQuantity(item.id)}
-                          className="size-11 rounded-full"
-                        >
-                          +
+                          Remove
                         </button>
                       </div>
-
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {isCheckingOut && (
+                <ul className="mt-4 space-y-1">
+                  {bagItems.map((item) => (
+                    <li key={item.id} className="flex justify-between gap-4">
+                      <span>
+                        {item.name} × {item.quantity}
+                      </span>
                       <span>{pesos.format(item.price * item.quantity)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
+              <div className="mt-4 border-t pt-3" aria-live="polite">
+                {!isCheckingOut && (
+                  <form
+                    className="mt-4"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+
+                      const code = discountInput.trim().toUpperCase();
+
+                      if (code !== 'TINKER10') {
+                        setPromoError('That code isn’t valid.');
+                        return;
+                      }
+
+                      setAppliedCode(code);
+                      setPromoError('');
+                    }}
+                  >
+                    <label
+                      htmlFor="promo-code"
+                      className="block text-sm font-semibold"
+                    >
+                      Promo code
+                    </label>
+
+                    <div className="mt-1 flex gap-2">
+                      <input
+                        id="promo-code"
+                        value={discountInput}
+                        onChange={(event) => {
+                          setDiscountInput(event.target.value);
+                          setPromoError('');
+                        }}
+                        aria-invalid={Boolean(promoError)}
+                        aria-describedby={
+                          promoError ? 'promo-error' : undefined
+                        }
+                        className="min-w-0 flex-1 rounded-xl border border-cocoa px-3"
+                      />
                       <button
-                        type="button"
-                        aria-label={`Remove ${item.name} from bag`}
-                        onClick={() => removeFromBag(item.id)}
-                        className="min-h-11 text-sm underline"
+                        type="submit"
+                        className="min-h-11 rounded-full bg-cocoa px-4 font-semibold text-cream"
                       >
-                        Remove
+                        Apply
                       </button>
                     </div>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-4 border-t pt-3" aria-live="polite">
-                <form
-                  className="mt-4"
-                  onSubmit={(event) => {
-                    event.preventDefault();
 
-                    const code = discountInput.trim().toUpperCase();
+                    {promoError && (
+                      <p id="promo-error" role="alert" className="mt-2 text-sm">
+                        {promoError}
+                      </p>
+                    )}
+                  </form>
+                )}
 
-                    if (code !== 'TINKER10') {
-                      setPromoError('That code isn’t valid.');
-                      return;
-                    }
-
-                    setAppliedCode(code);
-                    setPromoError('');
-                  }}
-                >
-                  <label
-                    htmlFor="promo-code"
-                    className="block text-sm font-semibold"
-                  >
-                    Promo code
-                  </label>
-
-                  <div className="mt-1 flex gap-2">
-                    <input
-                      id="promo-code"
-                      value={discountInput}
-                      onChange={(event) => {
-                        setDiscountInput(event.target.value);
-                        setPromoError('');
-                      }}
-                      aria-invalid={Boolean(promoError)}
-                      aria-describedby={promoError ? 'promo-error' : undefined}
-                      className="min-w-0 flex-1 rounded-xl border border-cocoa px-3"
-                    />
-                    <button
-                      type="submit"
-                      className="min-h-11 rounded-full bg-cocoa px-4 font-semibold text-cream"
-                    >
-                      Apply
-                    </button>
-                  </div>
-
-                  {promoError && (
-                    <p id="promo-error" role="alert" className="mt-2 text-sm">
-                      {promoError}
-                    </p>
-                  )}
-                </form>
-                <p className="flex justify-between gap-4">
+                <p className="mt-4 flex justify-between gap-4">
                   <span>Subtotal</span>
                   <span>{pesos.format(subtotal)}</span>
                 </p>
@@ -214,6 +236,28 @@ function App() {
                   <span>{pesos.format(total)}</span>
                 </p>
               </div>
+              {isCheckingOut ? (
+                // back button
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setIsCheckingOut(false)}
+                    className="mt-4 min-h-11 font-semibold underline"
+                  >
+                    Back to bag
+                  </button>
+
+                  <CheckoutForm total={total} items={bagItems} />
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsCheckingOut(true)}
+                  className="mt-4 min-h-11 w-full rounded-full bg-cocoa font-semibold text-cream"
+                >
+                  Checkout
+                </button>
+              )}
             </>
           ) : (
             <p className="mt-2">Your bag is empty.</p>
